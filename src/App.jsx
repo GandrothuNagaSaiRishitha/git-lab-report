@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sparkles, Zap, Atom, Rocket, CheckCircle, XCircle } from 'lucide-react';
+import { Sparkles, Zap, Atom, Rocket, CheckCircle, XCircle, RotateCcw } from 'lucide-react';
 import { questions } from './data/questions.js';
 import Background from './components/Background.jsx';
 import ResultScreen from './components/ResultScreen.jsx';
@@ -10,6 +10,8 @@ export default function App() {
   const [answered, setAnswered] = useState(false);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [attempts, setAttempts] = useState(0);
+  const [showExplanation, setShowExplanation] = useState(false);
 
   const q = questions[current];
 
@@ -21,7 +23,21 @@ export default function App() {
   const handleSubmit = () => {
     if (selected === null) return;
     setAnswered(true);
-    if (selected === q.correct) setScore(score + 1);
+
+    if (selected === q.correct) {
+      setScore(score + 1);
+      setShowExplanation(true);
+    } else {
+      const nextAttempts = attempts + 1;
+      setAttempts(nextAttempts);
+      // After three wrong attempts the solution is revealed.
+      if (nextAttempts >= 3) setShowExplanation(true);
+    }
+  };
+
+  const handleTryAgain = () => {
+    setSelected(null);
+    setAnswered(false);
   };
 
   const handleNext = () => {
@@ -29,6 +45,8 @@ export default function App() {
       setCurrent(current + 1);
       setSelected(null);
       setAnswered(false);
+      setAttempts(0);
+      setShowExplanation(false);
     } else {
       setFinished(true);
     }
@@ -40,6 +58,8 @@ export default function App() {
     setAnswered(false);
     setScore(0);
     setFinished(false);
+    setAttempts(0);
+    setShowExplanation(false);
   };
 
   if (finished) {
@@ -121,7 +141,7 @@ export default function App() {
                 <Zap size={24} />
                 Submit Answer
               </button>
-            ) : (
+            ) : showExplanation ? (
               <button
                 onClick={handleNext}
                 className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-10 py-4 rounded-full font-bold text-lg hover:scale-105 transition-all flex items-center gap-2 shadow-lg"
@@ -129,8 +149,49 @@ export default function App() {
                 {current < questions.length - 1 ? 'Next Question' : 'See Results'}
                 <Sparkles size={24} />
               </button>
+            ) : (
+              <button
+                onClick={handleTryAgain}
+                className="bg-gradient-to-r from-orange-500 to-yellow-500 text-white px-10 py-4 rounded-full font-bold text-lg hover:scale-105 transition-all flex items-center gap-2 shadow-lg"
+              >
+                <RotateCcw size={24} />
+                Try Again
+              </button>
             )}
           </div>
+
+          {answered && (
+            <div className="mt-6 p-6 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20">
+              {selected === q.correct ? (
+                <div>
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="text-4xl">🎉</div>
+                    <h3 className="text-2xl font-bold text-green-300">Brilliant! Correct Answer!</h3>
+                  </div>
+                  <p className="text-white/90 text-lg leading-relaxed">{q.explanation}</p>
+                </div>
+              ) : showExplanation ? (
+                <div>
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="text-4xl">💡</div>
+                    <h3 className="text-2xl font-bold text-yellow-300">Solution Revealed</h3>
+                  </div>
+                  <p className="text-white/90 mb-3 text-lg">
+                    The correct answer is: <span className="font-bold text-green-300">{q.options[q.correct]}</span>
+                  </p>
+                  <p className="text-white/90 text-lg leading-relaxed">{q.explanation}</p>
+                </div>
+              ) : (
+                <div>
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="text-4xl">💭</div>
+                    <h3 className="text-2xl font-bold text-orange-300">Hint {attempts}/3</h3>
+                  </div>
+                  <p className="text-white/90 text-lg leading-relaxed">{q.hints[attempts - 1]}</p>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>
