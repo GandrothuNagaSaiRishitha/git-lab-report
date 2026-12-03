@@ -107,7 +107,9 @@ export default function App() {
               let bgClass = 'bg-white/10 hover:bg-white/20';
               let borderClass = 'border-white/30';
               if (answered) {
-                if (isCorrect) { bgClass = 'bg-green-500/30'; borderClass = 'border-green-400'; }
+                // Only reveal the right option once the solution is shown (or the student got it right),
+                // otherwise a wrong attempt would give the answer away and make hints pointless.
+                if (isCorrect && showExplanation) { bgClass = 'bg-green-500/30'; borderClass = 'border-green-400'; }
                 else if (isSelected) { bgClass = 'bg-red-500/30'; borderClass = 'border-red-400'; }
               } else if (isSelected) {
                 bgClass = 'bg-cyan-500/30'; borderClass = 'border-cyan-400';
@@ -120,7 +122,7 @@ export default function App() {
                   className={`w-full p-5 rounded-2xl border-2 ${bgClass} ${borderClass} text-white text-left transition-all flex items-center justify-between`}
                 >
                   <span className="text-lg font-medium">{option}</span>
-                  {answered && isCorrect && <CheckCircle className="text-green-400" size={28} />}
+                  {answered && showExplanation && isCorrect && <CheckCircle className="text-green-400" size={28} />}
                   {answered && isSelected && !isCorrect && <XCircle className="text-red-400" size={28} />}
                 </button>
               );
