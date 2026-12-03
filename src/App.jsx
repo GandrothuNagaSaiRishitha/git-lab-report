@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
+import { Sparkles, Zap, Atom, Rocket, CheckCircle, XCircle } from 'lucide-react';
 import { questions } from './data/questions.js';
+import Background from './components/Background.jsx';
+import ResultScreen from './components/ResultScreen.jsx';
 
 export default function App() {
   const [current, setCurrent] = useState(0);
@@ -9,6 +12,11 @@ export default function App() {
   const [finished, setFinished] = useState(false);
 
   const q = questions[current];
+
+  const handleSelect = (idx) => {
+    if (answered) return;
+    setSelected(idx);
+  };
 
   const handleSubmit = () => {
     if (selected === null) return;
@@ -35,53 +43,95 @@ export default function App() {
   };
 
   if (finished) {
-    return (
-      <div className="min-h-screen bg-indigo-950 flex items-center justify-center text-white">
-        <div className="text-center">
-          <h2 className="text-4xl font-bold mb-4">Quiz Complete!</h2>
-          <p className="text-3xl mb-6">Score: {score}/{questions.length}</p>
-          <button onClick={handleRestart} className="px-8 py-3 rounded-full bg-cyan-600">Try Again</button>
-        </div>
-      </div>
-    );
+    return <ResultScreen score={score} total={questions.length} onRestart={handleRestart} />;
   }
 
   return (
-    <div className="min-h-screen bg-indigo-950 flex items-center justify-center p-4">
-      <div className="max-w-2xl w-full text-white">
-        <h1 className="text-4xl font-bold mb-2">Online Quiz</h1>
-        <p className="mb-6 text-white/70">Question {current + 1} of {questions.length} • Score: {score}</p>
-        <h2 className="text-2xl font-semibold mb-6">{q.question}</h2>
-        <div className="space-y-3 mb-6">
-          {q.options.map((option, idx) => (
-            <button
-              key={idx}
-              disabled={answered}
-              onClick={() => setSelected(idx)}
-              className={`w-full p-4 rounded-xl border-2 text-left ${
-                answered && idx === q.correct ? 'border-green-400 bg-green-500/30'
-                : answered && idx === selected ? 'border-red-400 bg-red-500/30'
-                : idx === selected ? 'border-cyan-400 bg-cyan-500/30'
-                : 'border-white/30 bg-white/10'
-              }`}
-            >
-              {option}
-            </button>
-          ))}
+    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 flex items-center justify-center p-4 relative overflow-hidden">
+      <Background />
+
+      <div className="max-w-3xl w-full relative z-10">
+        <div className="text-center mb-8">
+          <div className="flex items-center justify-center gap-3 mb-4">
+            <Atom className="text-cyan-300 animate-spin" size={40} style={{ animationDuration: '3s' }} />
+            <h1 className="text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-pink-300">
+              Cosmic Physics Quiz
+            </h1>
+            <Rocket className="text-pink-300" size={40} />
+          </div>
+          <div className="flex items-center justify-center gap-4 text-white/80">
+            <span className="text-lg">Question {current + 1} of {questions.length}</span>
+            <span className="text-lg">•</span>
+            <span className="text-lg">Score: {score}</span>
+          </div>
         </div>
-        {!answered ? (
-          <button
-            disabled={selected === null}
-            onClick={handleSubmit}
-            className="px-8 py-3 rounded-full bg-cyan-600 disabled:bg-gray-500/50"
-          >
-            Submit Answer
-          </button>
-        ) : (
-          <button onClick={handleNext} className="px-8 py-3 rounded-full bg-purple-600">
-            {current < questions.length - 1 ? 'Next Question' : 'See Results'}
-          </button>
-        )}
+
+        <div className="bg-white/10 backdrop-blur-lg rounded-3xl p-8 border border-white/20 shadow-2xl">
+          <div className="mb-8">
+            <div className="flex items-center gap-3 mb-4">
+              <span className="text-5xl">{q.emoji}</span>
+              <div className="flex-1 bg-white/20 rounded-full h-2">
+                <div
+                  className="bg-gradient-to-r from-cyan-400 to-pink-400 h-2 rounded-full transition-all duration-500"
+                  style={{ width: `${((current + 1) / questions.length) * 100}%` }}
+                />
+              </div>
+            </div>
+            <h2 className="text-2xl font-semibold text-white leading-relaxed">{q.question}</h2>
+          </div>
+
+          <div className="space-y-4 mb-6">
+            {q.options.map((option, idx) => {
+              const isCorrect = idx === q.correct;
+              const isSelected = idx === selected;
+              let bgClass = 'bg-white/10 hover:bg-white/20';
+              let borderClass = 'border-white/30';
+              if (answered) {
+                if (isCorrect) { bgClass = 'bg-green-500/30'; borderClass = 'border-green-400'; }
+                else if (isSelected) { bgClass = 'bg-red-500/30'; borderClass = 'border-red-400'; }
+              } else if (isSelected) {
+                bgClass = 'bg-cyan-500/30'; borderClass = 'border-cyan-400';
+              }
+              return (
+                <button
+                  key={idx}
+                  onClick={() => handleSelect(idx)}
+                  disabled={answered}
+                  className={`w-full p-5 rounded-2xl border-2 ${bgClass} ${borderClass} text-white text-left transition-all flex items-center justify-between`}
+                >
+                  <span className="text-lg font-medium">{option}</span>
+                  {answered && isCorrect && <CheckCircle className="text-green-400" size={28} />}
+                  {answered && isSelected && !isCorrect && <XCircle className="text-red-400" size={28} />}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex justify-center">
+            {!answered ? (
+              <button
+                onClick={handleSubmit}
+                disabled={selected === null}
+                className={`px-10 py-4 rounded-full font-bold text-lg transition-all flex items-center gap-2 shadow-lg ${
+                  selected === null
+                    ? 'bg-gray-500/50 text-gray-300 cursor-not-allowed'
+                    : 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white hover:scale-105'
+                }`}
+              >
+                <Zap size={24} />
+                Submit Answer
+              </button>
+            ) : (
+              <button
+                onClick={handleNext}
+                className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-10 py-4 rounded-full font-bold text-lg hover:scale-105 transition-all flex items-center gap-2 shadow-lg"
+              >
+                {current < questions.length - 1 ? 'Next Question' : 'See Results'}
+                <Sparkles size={24} />
+              </button>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
