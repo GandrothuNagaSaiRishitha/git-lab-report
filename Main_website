@@ -1,0 +1,483 @@
+import React, { useState, useEffect } from 'react';
+import { Sparkles, Zap, Atom, Rocket, CheckCircle, XCircle, RotateCcw } from 'lucide-react';
+
+const questions = [
+  {
+    question: "What is the speed of light in a vacuum?",
+    options: ["299,792 km/s", "150,000 km/s", "450,000 km/s", "1,000,000 km/s"],
+    correct: 0,
+    emoji: "⚡",
+    hints: [
+      "Think about Einstein's famous equation... light is pretty fast!",
+      "It's approximately 300,000 km/s - look for the closest value.",
+      "The exact value is 299,792,458 m/s. Which option matches?"
+    ],
+    explanation: "The speed of light in a vacuum is exactly 299,792,458 meters per second, which equals approximately 299,792 km/s. This is one of the fundamental constants of nature!"
+  },
+  {
+    question: "Who formulated the theory of general relativity?",
+    options: ["Isaac Newton", "Albert Einstein", "Niels Bohr", "Stephen Hawking"],
+    correct: 1,
+    emoji: "🌌",
+    hints: [
+      "This physicist revolutionized our understanding of space and time in 1915.",
+      "Famous for E=mc², this scientist also explained gravity as curved spacetime.",
+      "Think of the physicist with the iconic wild hair and mustache!"
+    ],
+    explanation: "Albert Einstein formulated the theory of general relativity in 1915, which describes gravity as the curvature of spacetime caused by mass and energy."
+  },
+  {
+    question: "What is the fundamental force responsible for radioactive decay?",
+    options: ["Electromagnetic", "Gravitational", "Weak nuclear", "Strong nuclear"],
+    correct: 2,
+    emoji: "⚛️",
+    hints: [
+      "It's one of the four fundamental forces, but it's the least... strong.",
+      "This force is responsible for changing one type of quark into another.",
+      "The name literally suggests it's not very powerful compared to others."
+    ],
+    explanation: "The weak nuclear force is responsible for radioactive decay. It's one of the four fundamental forces and enables processes like beta decay by changing quarks from one type to another."
+  },
+  {
+    question: "At what temperature does water boil at sea level?",
+    options: ["90°C", "100°C", "110°C", "120°C"],
+    correct: 1,
+    emoji: "🌡️",
+    hints: [
+      "This is a nice round number that's easy to remember!",
+      "It's the temperature that defines the Celsius scale along with 0°C for freezing.",
+      "Think of the boiling point in Celsius - it's exactly three digits."
+    ],
+    explanation: "Water boils at 100°C (212°F) at sea level atmospheric pressure. This temperature is one of the two fixed points used to define the Celsius temperature scale."
+  },
+  {
+    question: "What particle is known as the 'God particle'?",
+    options: ["Photon", "Electron", "Higgs boson", "Neutrino"],
+    correct: 2,
+    emoji: "✨",
+    hints: [
+      "This particle was predicted in 1964 but not discovered until 2012 at CERN.",
+      "It's named after physicist Peter... who?",
+      "This particle gives other particles their mass!"
+    ],
+    explanation: "The Higgs boson, discovered in 2012 at CERN's Large Hadron Collider, is nicknamed the 'God particle.' It's associated with the Higgs field, which gives particles their mass."
+  },
+  {
+    question: "What is Newton's second law of motion?",
+    options: ["E = mc²", "F = ma", "V = IR", "PV = nRT"],
+    correct: 1,
+    emoji: "🚀",
+    hints: [
+      "This equation relates force, mass, and acceleration.",
+      "Force equals... what? (It's not Einstein's equation!)",
+      "Think: F = m times a certain measure of how fast velocity changes."
+    ],
+    explanation: "Newton's second law states that Force equals mass times acceleration (F = ma). This fundamental equation describes how the motion of an object changes when a force is applied to it."
+  },
+  {
+    question: "What type of wave is light?",
+    options: ["Longitudinal", "Transverse", "Standing", "Mechanical"],
+    correct: 1,
+    emoji: "🌈",
+    hints: [
+      "The oscillations are perpendicular to the direction of wave travel.",
+      "Think of how a rope wave moves when you shake it up and down.",
+      "Unlike sound waves, light waves oscillate sideways to their motion."
+    ],
+    explanation: "Light is a transverse wave, meaning the electric and magnetic field oscillations are perpendicular to the direction the wave travels. This is why light can be polarized!"
+  },
+  {
+    question: "What is the smallest unit of matter that retains chemical properties?",
+    options: ["Electron", "Proton", "Atom", "Molecule"],
+    correct: 2,
+    emoji: "🔬",
+    hints: [
+      "It's the basic building block of elements on the periodic table.",
+      "It consists of protons, neutrons, and electrons working together.",
+      "Everything is made of these - the word comes from Greek meaning 'indivisible.'"
+    ],
+    explanation: "An atom is the smallest unit that retains the chemical properties of an element. While protons and electrons are smaller, only a complete atom maintains the element's characteristics."
+  }
+];
+
+export default function PhysicsQuiz() {
+  const [current, setCurrent] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [answered, setAnswered] = useState(false);
+  const [score, setScore] = useState(0);
+  const [finished, setFinished] = useState(false);
+  const [stars, setStars] = useState([]);
+  const [attempts, setAttempts] = useState(0);
+  const [showExplanation, setShowExplanation] = useState(false);
+  const [doodles, setDoodles] = useState([]);
+
+  useEffect(() => {
+    const newStars = Array.from({ length: 50 }, (_, i) => ({
+      id: i,
+      left: Math.random() * 100,
+      top: Math.random() * 100,
+      size: Math.random() * 2 + 1,
+      delay: Math.random() * 3
+    }));
+    setStars(newStars);
+
+    // Generate floating doodles
+    const newDoodles = Array.from({ length: 15 }, (_, i) => ({
+      id: i,
+      type: ['atom', 'wave', 'orbit', 'lightning', 'formula'][Math.floor(Math.random() * 5)],
+      left: Math.random() * 100,
+      top: Math.random() * 100,
+      rotation: Math.random() * 360,
+      scale: 0.5 + Math.random() * 0.5,
+      duration: 20 + Math.random() * 20
+    }));
+    setDoodles(newDoodles);
+  }, []);
+
+  const handleSelect = (idx) => {
+    if (answered) return;
+    setSelected(idx);
+  };
+
+  const handleSubmit = () => {
+    if (selected === null) return;
+    setAnswered(true);
+    
+    if (selected === questions[current].correct) {
+      setScore(score + 1);
+      setShowExplanation(true);
+    } else {
+      setAttempts(attempts + 1);
+      if (attempts >= 2) {
+        setShowExplanation(true);
+      }
+    }
+  };
+
+  const handleNext = () => {
+    if (current < questions.length - 1) {
+      setCurrent(current + 1);
+      setSelected(null);
+      setAnswered(false);
+      setAttempts(0);
+      setShowExplanation(false);
+    } else {
+      setFinished(true);
+    }
+  };
+
+  const handleTryAgain = () => {
+    setSelected(null);
+    setAnswered(false);
+  };
+
+  const handleRestart = () => {
+    setCurrent(0);
+    setSelected(null);
+    setAnswered(false);
+    setScore(0);
+    setFinished(false);
+    setAttempts(0);
+    setShowExplanation(false);
+  };
+
+  const renderDoodle = (type) => {
+    switch(type) {
+      case 'atom':
+        return (
+          <svg viewBox="0 0 100 100" className="w-full h-full">
+            <circle cx="50" cy="50" r="8" fill="none" stroke="currentColor" strokeWidth="2"/>
+            <ellipse cx="50" cy="50" rx="35" ry="15" fill="none" stroke="currentColor" strokeWidth="2" transform="rotate(0 50 50)"/>
+            <ellipse cx="50" cy="50" rx="35" ry="15" fill="none" stroke="currentColor" strokeWidth="2" transform="rotate(60 50 50)"/>
+            <ellipse cx="50" cy="50" rx="35" ry="15" fill="none" stroke="currentColor" strokeWidth="2" transform="rotate(120 50 50)"/>
+          </svg>
+        );
+      case 'wave':
+        return (
+          <svg viewBox="0 0 100 100" className="w-full h-full">
+            <path d="M10,50 Q25,30 40,50 T70,50 T100,50" fill="none" stroke="currentColor" strokeWidth="2"/>
+            <path d="M10,40 Q25,20 40,40 T70,40 T100,40" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.6"/>
+          </svg>
+        );
+      case 'orbit':
+        return (
+          <svg viewBox="0 0 100 100" className="w-full h-full">
+            <circle cx="50" cy="50" r="30" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 4"/>
+            <circle cx="80" cy="50" r="5" fill="currentColor"/>
+            <circle cx="50" cy="50" r="10" fill="currentColor" opacity="0.8"/>
+          </svg>
+        );
+      case 'lightning':
+        return (
+          <svg viewBox="0 0 100 100" className="w-full h-full">
+            <path d="M50,10 L40,45 L55,45 L35,90 L60,50 L45,50 Z" fill="currentColor"/>
+          </svg>
+        );
+      case 'formula':
+        return (
+          <svg viewBox="0 0 100 100" className="w-full h-full">
+            <text x="20" y="40" fontSize="24" fill="currentColor" fontFamily="serif" fontStyle="italic">E</text>
+            <text x="40" y="40" fontSize="20" fill="currentColor">=</text>
+            <text x="55" y="40" fontSize="24" fill="currentColor" fontFamily="serif" fontStyle="italic">mc</text>
+            <text x="80" y="30" fontSize="16" fill="currentColor">2</text>
+          </svg>
+        );
+      default:
+        return null;
+    }
+  };
+
+  if (finished) {
+    const percentage = (score / questions.length) * 100;
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 flex items-center justify-center p-4 relative overflow-hidden">
+        {stars.map(star => (
+          <div
+            key={star.id}
+            className="absolute bg-white rounded-full animate-pulse"
+            style={{
+              left: `${star.left}%`,
+              top: `${star.top}%`,
+              width: `${star.size}px`,
+              height: `${star.size}px`,
+              animationDelay: `${star.delay}s`
+            }}
+          />
+        ))}
+        
+        <div className="bg-white/10 backdrop-blur-lg rounded-3xl p-8 max-w-lg w-full border border-white/20 shadow-2xl relative z-10">
+          <div className="text-center">
+            <div className="text-6xl mb-4">
+              {percentage >= 80 ? "🏆" : percentage >= 60 ? "🌟" : percentage >= 40 ? "💫" : "📚"}
+            </div>
+            <h2 className="text-4xl font-bold text-white mb-4">Quiz Complete!</h2>
+            <div className="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-pink-300 mb-2">
+              {score}/{questions.length}
+            </div>
+            <p className="text-xl text-white/80 mb-6">
+              {percentage >= 80 ? "Brilliant! You're a physics master!" :
+               percentage >= 60 ? "Great work! Keep exploring!" :
+               percentage >= 40 ? "Good effort! Keep learning!" :
+               "Keep studying! Physics is fascinating!"}
+            </p>
+            <button
+              onClick={handleRestart}
+              className="bg-gradient-to-r from-cyan-500 to-blue-500 text-white px-8 py-4 rounded-full font-semibold text-lg flex items-center gap-2 mx-auto hover:scale-105 transition-transform shadow-lg"
+            >
+              <RotateCcw size={24} />
+              Try Again
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 flex items-center justify-center p-4 relative overflow-hidden">
+      {stars.map(star => (
+        <div
+          key={star.id}
+          className="absolute bg-white rounded-full animate-pulse"
+          style={{
+            left: `${star.left}%`,
+            top: `${star.top}%`,
+            width: `${star.size}px`,
+            height: `${star.size}px`,
+            animationDelay: `${star.delay}s`
+          }}
+        />
+      ))}
+
+      {doodles.map(doodle => (
+        <div
+          key={doodle.id}
+          className="absolute text-white/10 pointer-events-none"
+          style={{
+            left: `${doodle.left}%`,
+            top: `${doodle.top}%`,
+            width: '80px',
+            height: '80px',
+            transform: `rotate(${doodle.rotation}deg) scale(${doodle.scale})`,
+            animation: `float ${doodle.duration}s infinite ease-in-out`
+          }}
+        >
+          {renderDoodle(doodle.type)}
+        </div>
+      ))}
+
+      <style>{`
+        @keyframes float {
+          0%, 100% { transform: translateY(0px) rotate(0deg); }
+          50% { transform: translateY(-20px) rotate(10deg); }
+        }
+      `}</style>
+
+      {doodles.map(doodle => (
+        <div
+          key={doodle.id}
+          className="absolute text-white/10 pointer-events-none"
+          style={{
+            left: `${doodle.left}%`,
+            top: `${doodle.top}%`,
+            width: '80px',
+            height: '80px',
+            transform: `rotate(${doodle.rotation}deg) scale(${doodle.scale})`,
+            animation: `float ${doodle.duration}s infinite ease-in-out`
+          }}
+        >
+          {renderDoodle(doodle.type)}
+        </div>
+      ))}
+
+      <style jsx>{`
+        @keyframes float {
+          0%, 100% { transform: translateY(0px) rotate(0deg); }
+          50% { transform: translateY(-20px) rotate(10deg); }
+        }
+      `}</style>
+
+      <div className="max-w-3xl w-full relative z-10">
+        <div className="text-center mb-8">
+          <div className="flex items-center justify-center gap-3 mb-4">
+            <Atom className="text-cyan-300 animate-spin" size={40} style={{ animationDuration: '3s' }} />
+            <h1 className="text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 to-pink-300">
+              Cosmic Physics Quiz
+            </h1>
+            <Rocket className="text-pink-300" size={40} />
+          </div>
+          <div className="flex items-center justify-center gap-4 text-white/80">
+            <span className="text-lg">Question {current + 1} of {questions.length}</span>
+            <span className="text-lg">•</span>
+            <span className="text-lg">Score: {score}</span>
+          </div>
+        </div>
+
+        <div className="bg-white/10 backdrop-blur-lg rounded-3xl p-8 border border-white/20 shadow-2xl">
+          <div className="mb-8">
+            <div className="flex items-center gap-3 mb-4">
+              <span className="text-5xl">{questions[current].emoji}</span>
+              <div className="flex-1 bg-white/20 rounded-full h-2">
+                <div 
+                  className="bg-gradient-to-r from-cyan-400 to-pink-400 h-2 rounded-full transition-all duration-500"
+                  style={{ width: `${((current + 1) / questions.length) * 100}%` }}
+                />
+              </div>
+            </div>
+            <h2 className="text-2xl font-semibold text-white leading-relaxed">
+              {questions[current].question}
+            </h2>
+          </div>
+
+          <div className="space-y-4 mb-6">
+            {questions[current].options.map((option, idx) => {
+              const isCorrect = idx === questions[current].correct;
+              const isSelected = idx === selected;
+              
+              let bgClass = "bg-white/10 hover:bg-white/20";
+              let borderClass = "border-white/30";
+              
+              if (answered) {
+                if (isCorrect) {
+                  bgClass = "bg-green-500/30";
+                  borderClass = "border-green-400";
+                } else if (isSelected) {
+                  bgClass = "bg-red-500/30";
+                  borderClass = "border-red-400";
+                }
+              } else if (isSelected) {
+                bgClass = "bg-cyan-500/30";
+                borderClass = "border-cyan-400";
+              }
+
+              return (
+                <button
+                  key={idx}
+                  onClick={() => handleSelect(idx)}
+                  disabled={answered}
+                  className={`w-full p-5 rounded-2xl border-2 ${bgClass} ${borderClass} text-white text-left transition-all transform hover:scale-102 flex items-center justify-between group`}
+                >
+                  <span className="text-lg font-medium">{option}</span>
+                  {answered && isCorrect && <CheckCircle className="text-green-400" size={28} />}
+                  {answered && isSelected && !isCorrect && <XCircle className="text-red-400" size={28} />}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex justify-center">
+            {!answered ? (
+              <button
+                onClick={handleSubmit}
+                disabled={selected === null}
+                className={`px-10 py-4 rounded-full font-bold text-lg transition-all flex items-center gap-2 shadow-lg ${
+                  selected === null
+                    ? 'bg-gray-500/50 text-gray-300 cursor-not-allowed'
+                    : 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white hover:scale-105'
+                }`}
+              >
+                <Zap size={24} />
+                Submit Answer
+              </button>
+            ) : showExplanation ? (
+              <button
+                onClick={handleNext}
+                className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-10 py-4 rounded-full font-bold text-lg hover:scale-105 transition-all flex items-center gap-2 shadow-lg"
+              >
+                {current < questions.length - 1 ? 'Next Question' : 'See Results'}
+                <Sparkles size={24} />
+              </button>
+            ) : (
+              <button
+                onClick={handleTryAgain}
+                className="bg-gradient-to-r from-orange-500 to-yellow-500 text-white px-10 py-4 rounded-full font-bold text-lg hover:scale-105 transition-all flex items-center gap-2 shadow-lg"
+              >
+                <RotateCcw size={24} />
+                Try Again
+              </button>
+            )}
+          </div>
+
+          {answered && (
+            <div className="mt-6 p-6 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20 animate-fadeIn">
+              {selected === questions[current].correct ? (
+                <div>
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="text-4xl">🎉</div>
+                    <h3 className="text-2xl font-bold text-green-300">Brilliant! Correct Answer!</h3>
+                  </div>
+                  <p className="text-white/90 text-lg leading-relaxed">
+                    {questions[current].explanation}
+                  </p>
+                </div>
+              ) : showExplanation ? (
+                <div>
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="text-4xl">💡</div>
+                    <h3 className="text-2xl font-bold text-yellow-300">Solution Revealed</h3>
+                  </div>
+                  <p className="text-white/90 mb-3 text-lg">
+                    The correct answer is: <span className="font-bold text-green-300">{questions[current].options[questions[current].correct]}</span>
+                  </p>
+                  <p className="text-white/90 text-lg leading-relaxed">
+                    {questions[current].explanation}
+                  </p>
+                </div>
+              ) : (
+                <div>
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="text-4xl">💭</div>
+                    <h3 className="text-2xl font-bold text-orange-300">Hint {attempts}/3</h3>
+                  </div>
+                  <p className="text-white/90 text-lg leading-relaxed">
+                    {questions[current].hints[attempts - 1]}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
